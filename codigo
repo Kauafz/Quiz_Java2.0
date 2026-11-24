@@ -1,0 +1,220 @@
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Scanner;
+
+/**
+ * Quiz de Cibersegurança Básica (versão console).
+ *
+ * Como compilar: javac -encoding UTF-8 QuizCiberseguranca.java
+ * Como executar: java QuizCiberseguranca
+ *
+ * As alternativas são embaralhadas a cada pergunta, então a letra
+ * da resposta correta muda sempre.
+ */
+public class QuizCiberseguranca {
+
+    private static final String[] LETRAS = {"A", "B", "C", "D"};
+
+    // ------------------------------------------------------------------
+    // Classe que representa uma pergunta do quiz
+    // ------------------------------------------------------------------
+    static class Questao {
+        private final String enunciado;
+        private final String respostaCorreta;
+        private final List<String> alternativas = new ArrayList<>();
+
+        Questao(String enunciado, String respostaCorreta, String... respostasErradas) {
+            this.enunciado = enunciado;
+            this.respostaCorreta = respostaCorreta;
+            this.alternativas.add(respostaCorreta);
+            this.alternativas.addAll(Arrays.asList(respostasErradas));
+        }
+
+        String getEnunciado() {
+            return enunciado;
+        }
+
+        String getRespostaCorreta() {
+            return respostaCorreta;
+        }
+
+        /** Embaralha as alternativas para a resposta correta não ficar sempre no mesmo lugar. */
+        void embaralhar() {
+            Collections.shuffle(alternativas);
+        }
+
+        List<String> getAlternativas() {
+            return alternativas;
+        }
+
+        /** Retorna a letra (A, B, C ou D) onde a resposta correta está agora. */
+        String getLetraCorreta() {
+            return LETRAS[alternativas.indexOf(respostaCorreta)];
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Banco de perguntas
+    // ------------------------------------------------------------------
+    private static List<Questao> criarQuestoes() {
+        List<Questao> questoes = new ArrayList<>();
+
+        questoes.add(new Questao(
+                "O que é phishing?",
+                "Golpe que usa mensagens falsas para roubar dados",
+                "Programa que acelera a conexão e protege o computador contra vírus",
+                "Técnica de backup automático dos arquivos mais importantes",
+                "Tipo de cabo usado para conectar redes de computadores"));
+
+        questoes.add(new Questao(
+                "Qual das senhas abaixo é a mais segura?",
+                "Kj7#pQ!x92Lm",
+                "MeuNomeCompleto2005Rio",
+                "123456789012",
+                "senhaSegura123"));
+
+        questoes.add(new Questao(
+                "O que é a autenticação em dois fatores (2FA)?",
+                "Usar duas formas diferentes de confirmar a identidade no login",
+                "Ter duas senhas iguais guardadas em dois dispositivos diferentes",
+                "Criar duas contas com os mesmos dados para ter mais espaço",
+                "Digitar a mesma senha duas vezes seguidas ao entrar no sistema"));
+
+        questoes.add(new Questao(
+                "Qual malware sequestra os arquivos e pede um resgate para liberá-los?",
+                "Ransomware",
+                "Spyware",
+                "Adware",
+                "Cavalo de Troia"));
+
+        questoes.add(new Questao(
+                "Qual é a principal função de um firewall?",
+                "Filtrar o tráfego de rede e bloquear acessos não autorizados",
+                "Aumentar a velocidade da internet e melhorar o sinal do Wi-Fi",
+                "Apagar automaticamente todos os vírus encontrados nos arquivos",
+                "Guardar as senhas do usuário de forma criptografada no sistema"));
+
+        questoes.add(new Questao(
+                "Você recebeu um e-mail urgente, de remetente desconhecido, pedindo seus dados "
+                        + "bancários por um link. O que fazer?",
+                "Não clicar no link, apagar a mensagem e avisar o banco",
+                "Clicar rapidamente no link para resolver o problema antes do prazo",
+                "Responder ao e-mail enviando os dados pedidos para confirmar a conta",
+                "Encaminhar o e-mail para todos os contatos como forma de alerta"));
+
+        questoes.add(new Questao(
+                "Por que é importante manter sistemas e aplicativos atualizados?",
+                "Para corrigir falhas de segurança que podem ser exploradas",
+                "Apenas para mudar o visual e as cores da interface do sistema",
+                "Para deixar o aparelho com menos memória disponível para o uso",
+                "Porque toda atualização é exigida por lei em todos os países"));
+
+        questoes.add(new Questao(
+                "Qual é um risco de usar uma rede Wi-Fi pública sem proteção?",
+                "Outras pessoas na rede podem interceptar os dados enviados",
+                "A internet sempre fica mais lenta e o plano de dados acaba antes",
+                "O aparelho é infectado automaticamente só por se conectar à rede",
+                "O navegador deixa de abrir qualquer site que use proteção extra"));
+
+        questoes.add(new Questao(
+                "O que é engenharia social na segurança da informação?",
+                "Manipulação psicológica para obter informações das pessoas",
+                "Disciplina que ensina a projetar redes sociais mais seguras",
+                "Técnica de programação usada para criar sites de relacionamento",
+                "Método de criptografia aplicado em mensagens de redes sociais"));
+
+        questoes.add(new Questao(
+                "O que indica o \"https\" e o cadeado no endereço de um site?",
+                "A comunicação com o site é criptografada",
+                "O site é 100% confiável e totalmente livre de golpes",
+                "O site foi criado e é mantido por uma empresa do governo",
+                "O site não coleta nenhum dado de quem o acessa"));
+
+        return questoes;
+    }
+
+    // ------------------------------------------------------------------
+    // Interação com o usuário
+    // ------------------------------------------------------------------
+
+    /** Mostra a pergunta e devolve a letra escolhida pelo usuário (A, B, C ou D). */
+    private static String perguntar(Scanner scanner, Questao questao, int numero, int total) {
+        System.out.println("\nQuestão " + numero + " de " + total);
+        System.out.println(questao.getEnunciado());
+
+        List<String> alternativas = questao.getAlternativas();
+        for (int i = 0; i < alternativas.size(); i++) {
+            System.out.println("  " + LETRAS[i] + ") " + alternativas.get(i));
+        }
+
+        return lerResposta(scanner);
+    }
+
+    /** Lê a resposta e repete até o usuário digitar uma letra válida. */
+    private static String lerResposta(Scanner scanner) {
+        while (true) {
+            System.out.print("Sua resposta (A, B, C ou D): ");
+            String entrada = scanner.nextLine().trim().toUpperCase();
+
+            if (Arrays.asList(LETRAS).contains(entrada)) {
+                return entrada;
+            }
+            System.out.println("Opção inválida. Digite apenas A, B, C ou D.");
+        }
+    }
+
+    private static void mostrarResultado(int acertos, int total) {
+        double porcentagem = (acertos * 100.0) / total;
+
+        System.out.println("\n==============================");
+        System.out.println("        RESULTADO FINAL");
+        System.out.println("==============================");
+        System.out.println("Acertos: " + acertos + " de " + total);
+        System.out.printf("Aproveitamento: %.0f%%%n", porcentagem);
+        System.out.println(classificar(porcentagem));
+    }
+
+    private static String classificar(double porcentagem) {
+        if (porcentagem >= 80) {
+            return "Excelente! Você tem ótimos conhecimentos de segurança.";
+        } else if (porcentagem >= 50) {
+            return "Bom! Mas vale revisar alguns conceitos.";
+        }
+        return "Atenção! Estude mais sobre cibersegurança.";
+    }
+
+    // ------------------------------------------------------------------
+    // Programa principal
+    // ------------------------------------------------------------------
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        List<Questao> questoes = criarQuestoes();
+        Collections.shuffle(questoes); // também embaralha a ordem das perguntas
+
+        System.out.println("==============================");
+        System.out.println("  QUIZ DE CIBERSEGURANÇA BÁSICA");
+        System.out.println("==============================");
+
+        int acertos = 0;
+
+        for (int i = 0; i < questoes.size(); i++) {
+            Questao questao = questoes.get(i);
+            questao.embaralhar();
+
+            String resposta = perguntar(scanner, questao, i + 1, questoes.size());
+
+            if (resposta.equals(questao.getLetraCorreta())) {
+                System.out.println("Correto!");
+                acertos++;
+            } else {
+                System.out.println("Errado. A resposta certa era a letra "
+                        + questao.getLetraCorreta() + ": " + questao.getRespostaCorreta());
+            }
+        }
+
+        mostrarResultado(acertos, questoes.size());
+        scanner.close();
+    }
+}
