@@ -1,818 +1,517 @@
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JComponent;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JButton;
-import javax.swing.JScrollPane;
-import javax.swing.JViewport;
-import javax.swing.SwingUtilities;
-import javax.swing.border.EmptyBorder;
-import java.awt.AlphaComposite;
-import java.awt.BasicStroke;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.awt.RenderingHints;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.geom.RoundRectangle2D;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 
-/**
- * Quiz de Segurança Cibernética (Java Swing, sem bibliotecas externas).
- *
- * - 25 perguntas, cada uma com 5 alternativas e apenas uma correta
- * - Ordem das perguntas e das alternativas embaralhada a cada tentativa
- * - Tema alternável: preto e dourado ou branco e dourado
- * - Resumo final com acertos, erros e as perguntas erradas
- *
- * Como compilar: javac -encoding UTF-8 QuizSegurancaCibernetica.java
- * Como executar: java QuizSegurancaCibernetica
- */
-public final class QuizSegurancaCibernetica extends JFrame {
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Segurança Digital</title>
 
-    private static final int TOTAL = 25;
-    private static final int LARGURA = 700;
-    private static final String[] LETRAS = {"A", "B", "C", "D", "E"};
-
-    // ------------------------------------------------------------------ temas
-
-    /** Conjunto de cores de um tema. */
-    private static final class Tema {
-        final String nome;
-        final Color fundo1, fundo2, card, texto, suave, ouro, ouroClaro, borda, opcao, opcaoSobre, ok, erro, sobreOuro;
-
-        Tema(String nome, String fundo1, String fundo2, String card, String texto, String suave, String ouro,
-             String ouroClaro, String borda, String opcao, String opcaoSobre, String ok, String erro,
-             String sobreOuro) {
-            this.nome = nome;
-            this.fundo1 = Color.decode(fundo1);
-            this.fundo2 = Color.decode(fundo2);
-            this.card = Color.decode(card);
-            this.texto = Color.decode(texto);
-            this.suave = Color.decode(suave);
-            this.ouro = Color.decode(ouro);
-            this.ouroClaro = Color.decode(ouroClaro);
-            this.borda = Color.decode(borda);
-            this.opcao = Color.decode(opcao);
-            this.opcaoSobre = Color.decode(opcaoSobre);
-            this.ok = Color.decode(ok);
-            this.erro = Color.decode(erro);
-            this.sobreOuro = Color.decode(sobreOuro);
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-    }
 
-    private static final Tema PRETO_OURO = new Tema("Preto e dourado",
-            "#050505", "#1A1608", "#121212", "#F4ECD2", "#A59C84", "#D4AF37", "#F0D77A",
-            "#3B3213", "#1B1B1B", "#2A2410", "#6FCF97", "#EB5757", "#111111");
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1020;
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
 
-    private static final Tema BRANCO_OURO = new Tema("Branco e dourado",
-            "#FFFFFF", "#F3E7BC", "#FFFFFF", "#1B1B1B", "#6B6350", "#9A6F00", "#D9A820",
-            "#E6D8A8", "#FBF8EE", "#F6EDCB", "#1E8E4E", "#C0392B", "#1B1B1B");
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: #151c30;
+            border: 1px solid #29334d;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 15px 50px #0005;
+        }
 
-    // ------------------------------------------------------------------ perguntas
+        .tag {
+            color: #38bdf8;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
 
-    /** Uma pergunta com a resposta certa e quatro erradas. */
-    private static final class Pergunta {
-        final String enunciado;
-        final String correta;
-        final String[] erradas;
-        final List<String> alternativas = new ArrayList<>();
+        h1 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
 
-        Pergunta(String enunciado, String correta, String... erradas) {
-            if (erradas.length != 4) {
-                throw new IllegalArgumentException("A pergunta precisa de 4 alternativas erradas: " + enunciado);
+        .description {
+            color: #aab5ca;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            color: #aab5ca;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #29334d;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: #38bdf8;
+            transition: width 0.3s;
+        }
+
+        .question {
+            font-size: 21px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .answers {
+            display: grid;
+            gap: 12px;
+        }
+
+        .answer {
+            background: #202941;
+            color: #f1f5f9;
+            border: 1px solid #35415e;
+            padding: 16px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .answer:hover:not(:disabled) {
+            border-color: #38bdf8;
+            background: #263651;
+        }
+
+        .answer:disabled {
+            cursor: default;
+            opacity: 1;
+        }
+
+        .correct {
+            border-color: #22c55e;
+            background: #14532d;
+        }
+
+        .wrong {
+            border-color: #ef4444;
+            background: #7f1d1d;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 10px;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.success {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .feedback.error {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .main-button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            background: #38bdf8;
+            color: #07111f;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .main-button:hover {
+            background: #7dd3fc;
+        }
+
+        .main-button:focus-visible,
+        .answer:focus-visible {
+            outline: 3px solid white;
+            outline-offset: 3px;
+        }
+
+        .result {
+            text-align: center;
+        }
+
+        .result h2 {
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+
+        .score {
+            font-size: 48px;
+            color: #38bdf8;
+            font-weight: bold;
+            margin: 24px 0;
+        }
+
+        .result p {
+            color: #aab5ca;
+            line-height: 1.7;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 22px;
             }
-            this.enunciado = enunciado;
-            this.correta = correta;
-            this.erradas = erradas;
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .question {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <section id="start">
+            <p class="tag">DESAFIO DIGITAL</p>
+
+            <h1>Quiz de Segurança Digital</h1>
+
+            <p class="description">
+                Você sabe como se proteger na internet?
+                Responda às perguntas e descubra seu nível
+                de conhecimento sobre segurança digital.
+            </p>
+
+            <button class="main-button" onclick="startQuiz()">
+                Começar quiz
+            </button>
+        </section>
+
+        <section id="game" class="hidden">
+
+            <div class="progress-info">
+                <span id="questionNumber"></span>
+                <span id="score">Pontos: 0</span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+
+            <h2 class="question" id="question"></h2>
+
+            <div class="answers" id="answers"></div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <button
+                class="main-button hidden"
+                id="nextButton"
+                onclick="nextQuestion()">
+                Próxima pergunta
+            </button>
+
+        </section>
+
+        <section id="result" class="result hidden">
+
+            <p class="tag">RESULTADO FINAL</p>
+
+            <h2 id="resultTitle"></h2>
+
+            <div class="score" id="finalScore"></div>
+
+            <p id="resultMessage"></p>
+
+            <button class="main-button" onclick="restartQuiz()">
+                Jogar novamente
+            </button>
+
+        </section>
+
+    </main>
+
+    <script>
+        const questions = [
+            {
+                question:
+                    "Qual é a melhor prática para criar uma senha segura?",
+
+                answers: [
+                    "Usar a mesma senha em todos os sites",
+                    "Usar uma senha longa e exclusiva para cada conta",
+                    "Usar apenas a data de nascimento",
+                    "Compartilhar a senha com pessoas de confiança"
+                ],
+
+                correct: 1,
+
+                explanation:
+                    "Senhas longas e exclusivas dificultam invasões. Um gerenciador de senhas pode ajudar a armazená-las."
+            },
+
+            {
+                question:
+                    "Você recebeu um e-mail informando que sua conta será bloqueada e pedindo que clique em um link. O que fazer?",
+
+                answers: [
+                    "Clicar imediatamente para evitar o bloqueio",
+                    "Responder informando sua senha",
+                    "Verificar o remetente e acessar o serviço pelo site oficial",
+                    "Encaminhar o e-mail para todos os contatos"
+                ],
+
+                correct: 2,
+
+                explanation:
+                    "Mensagens urgentes com links suspeitos podem ser tentativas de phishing. Acesse o serviço pelo endereço oficial."
+            },
+
+            {
+                question:
+                    "Para que serve a autenticação de dois fatores (2FA)?",
+
+                answers: [
+                    "Adicionar uma segunda etapa de verificação ao login",
+                    "Eliminar a necessidade de qualquer senha",
+                    "Aumentar a velocidade da internet",
+                    "Impedir que o computador receba vírus"
+                ],
+
+                correct: 0,
+
+                explanation:
+                    "A autenticação de dois fatores adiciona uma camada de proteção além da senha."
+            },
+
+            {
+                question:
+                    "Qual é a atitude mais segura ao usar uma rede Wi-Fi pública?",
+
+                answers: [
+                    "Acessar qualquer site sem verificar o endereço",
+                    "Desativar todas as proteções do celular",
+                    "Compartilhar arquivos com todos os dispositivos",
+                    "Evitar operações sensíveis e usar uma conexão confiável"
+                ],
+
+                correct: 3,
+
+                explanation:
+                    "Redes públicas podem apresentar riscos. Evite operações sensíveis e prefira uma conexão confiável."
+            },
+
+            {
+                question:
+                    "O que você deve fazer ao receber um arquivo inesperado de um desconhecido?",
+
+                answers: [
+                    "Abrir imediatamente para descobrir o conteúdo",
+                    "Não abrir e verificar a origem antes de qualquer ação",
+                    "Desativar o antivírus antes de abrir",
+                    "Enviar o arquivo para seus contatos"
+                ],
+
+                correct: 1,
+
+                explanation:
+                    "Arquivos inesperados podem conter programas maliciosos. Verifique a origem e não abra anexos suspeitos."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let points = 0;
+        let answered = false;
+
+        const startScreen = document.getElementById("start");
+        const gameScreen = document.getElementById("game");
+        const resultScreen = document.getElementById("result");
+
+        function startQuiz() {
+            currentQuestion = 0;
+            points = 0;
+
+            startScreen.classList.add("hidden");
+            resultScreen.classList.add("hidden");
+            gameScreen.classList.remove("hidden");
+
+            showQuestion();
         }
 
-        /** Embaralha as alternativas para a certa não ficar sempre na mesma letra. */
-        void embaralhar() {
-            alternativas.clear();
-            alternativas.add(correta);
-            alternativas.addAll(Arrays.asList(erradas));
-            Collections.shuffle(alternativas);
-        }
+        function showQuestion() {
+            answered = false;
 
-        int indiceCorreto() {
-            return alternativas.indexOf(correta);
-        }
-    }
+            const question = questions[currentQuestion];
 
-    private static List<Pergunta> criarBanco() {
-        List<Pergunta> q = new ArrayList<>();
+            document.getElementById("questionNumber").textContent =
+                `Pergunta ${currentQuestion + 1} de ${questions.length}`;
 
-        q.add(new Pergunta("O que é phishing?",
-                "Golpe que usa mensagens falsas para roubar dados da vítima",
-                "Programa que acelera o computador removendo arquivos temporários inúteis",
-                "Técnica de copiar dados importantes para um servidor de backup externo",
-                "Tipo de cabo usado para ligar equipamentos em uma rede local",
-                "Atualização automática enviada pelo fabricante do sistema operacional"));
+            document.getElementById("score").textContent =
+                `Pontos: ${points}`;
 
-        q.add(new Pergunta("Qual tipo de malware sequestra os arquivos e exige um resgate para liberá-los?",
-                "Ransomware",
-                "Spyware",
-                "Adware",
-                "Keylogger",
-                "Cavalo de Troia"));
+            document.getElementById("question").textContent =
+                question.question;
 
-        q.add(new Pergunta("O que é a autenticação em dois fatores (2FA)?",
-                "Confirmar a identidade com dois métodos diferentes no login",
-                "Criar duas senhas e digitá-las em sequência no mesmo campo de login",
-                "Ter duas contas com os mesmos dados para ganhar mais espaço de armazenamento",
-                "Salvar a mesma senha em dois navegadores ao mesmo tempo",
-                "Trocar a senha duas vezes por semana de forma automática"));
+            document.getElementById("progress").style.width =
+                `${(currentQuestion / questions.length) * 100}%`;
 
-        q.add(new Pergunta("Qual é a principal função de um firewall?",
-                "Filtrar o tráfego de rede e bloquear acessos não autorizados",
-                "Remover vírus que já estão instalados em arquivos e programas do computador",
-                "Guardar as senhas dos usuários de forma criptografada",
-                "Fazer cópias de segurança automáticas dos documentos",
-                "Aumentar a velocidade da conexão com a internet"));
+            const answersContainer = document.getElementById("answers");
 
-        q.add(new Pergunta("Qual das senhas abaixo é a mais segura?",
-                "Qw9$tR!2mXz7",
-                "NomeDoCachorro2015",
-                "12345678901234",
-                "Senha@Forte123",
-                "abcdefghijklmn"));
+            answersContainer.innerHTML = "";
 
-        q.add(new Pergunta("O que é engenharia social na segurança da informação?",
-                "Manipulação psicológica de pessoas para obter informações",
-                "Técnica de programação usada para criar redes sociais",
-                "Método de criptografia aplicado em mensagens de aplicativos",
-                "Ataque que derruba um site com excesso de acessos simultâneos",
-                "Estudo do comportamento dos usuários para fins de publicidade"));
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement("button");
 
-        q.add(new Pergunta("O que é um ataque DDoS?",
-                "Sobrecarregar um serviço com requisições para tirá-lo do ar",
-                "Invadir um computador em silêncio para copiar senhas e arquivos",
-                "Criptografar os arquivos da vítima e pedir resgate",
-                "Enviar e-mails falsos em massa se passando por empresas conhecidas",
-                "Explorar uma falha de atualização mal feita no sistema"));
+                button.className = "answer";
+                button.textContent = answer;
 
-        q.add(new Pergunta("O que indicam o \"https\" e o cadeado no endereço de um site?",
-                "A comunicação entre o navegador e o site é criptografada",
-                "O site é garantidamente confiável e livre de qualquer golpe",
-                "O site pertence a um órgão do governo",
-                "O site não coleta nenhum dado de quem o acessa",
-                "O site foi verificado manualmente pelo navegador do usuário"));
+                button.onclick = () => checkAnswer(index);
 
-        q.add(new Pergunta("Qual é um risco de usar uma rede Wi-Fi pública sem proteção?",
-                "Outras pessoas na rede podem interceptar os dados enviados",
-                "O aparelho é infectado automaticamente só por se conectar a ela",
-                "O navegador deixa de abrir sites que usam proteção extra",
-                "O plano de dados passa a ser cobrado em dobro",
-                "A bateria descarrega mais rápido por causa da criptografia"));
-
-        q.add(new Pergunta("Para que serve uma VPN?",
-                "Criar um túnel criptografado para proteger o tráfego",
-                "Acelerar o download de qualquer arquivo na internet",
-                "Eliminar todos os vírus do computador de uma só vez",
-                "Substituir o antivírus e o firewall do sistema operacional",
-                "Impedir que sites rastreiem usuários que fizeram login"));
-
-        q.add(new Pergunta("O que diz a regra de backup 3-2-1?",
-                "3 cópias dos dados, em 2 tipos de mídia, com 1 fora do local",
-                "Usar 3 senhas, 2 fatores de autenticação e 1 antivírus atualizado",
-                "Fazer 3 backups no mesmo disco, 2 vezes ao dia, 1 por semana",
-                "Ter 3 usuários comuns, 2 administradores e 1 convidado",
-                "Instalar 3 firewalls, 2 roteadores e 1 servidor reserva"));
-
-        q.add(new Pergunta("Por que é importante manter sistemas e aplicativos atualizados?",
-                "Para corrigir falhas de segurança que podem ser exploradas",
-                "Apenas para mudar o visual e as cores da interface do sistema",
-                "Para liberar espaço de armazenamento no aparelho",
-                "Porque toda atualização é exigida por lei em todos os países",
-                "Para aumentar o tempo de duração da bateria"));
-
-        q.add(new Pergunta("O que faz um spyware?",
-                "Monitora o usuário e envia informações a terceiros sem permissão",
-                "Criptografa os arquivos da vítima e exige um pagamento para liberá-los",
-                "Derruba sites com excesso de requisições vindas de vários computadores",
-                "Exibe propagandas insistentes durante o uso do computador",
-                "Copia a si mesmo sozinho por toda a rede"));
-
-        q.add(new Pergunta("O que é um keylogger?",
-                "Registra o que é digitado para capturar senhas",
-                "Programa que bloqueia o teclado até o pagamento de um resgate",
-                "Ferramenta que corrige erros de digitação em tempo real",
-                "Recurso do teclado virtual que protege contra ataques",
-                "Sistema que faz backup do histórico do navegador"));
-
-        q.add(new Pergunta("O que significa o princípio do menor privilégio?",
-                "Cada usuário recebe só as permissões que sua função exige",
-                "Todos têm acesso total ao sistema para agilizar o trabalho diário",
-                "Só o administrador pode acessar qualquer recurso da empresa",
-                "Contas internas ficam sem senha para facilitar o acesso",
-                "Permissões temporárias são concedidas sem nenhum registro"));
-
-        q.add(new Pergunta("O que compõe a tríade da segurança da informação (CIA)?",
-                "Confidencialidade, integridade e disponibilidade",
-                "Criptografia, identificação e autorização de acesso",
-                "Confiabilidade, inviolabilidade e autenticidade",
-                "Controle, inspeção e auditoria",
-                "Cópia, isolamento e arquivamento"));
-
-        q.add(new Pergunta("O que é uma vulnerabilidade zero-day?",
-                "Falha desconhecida pelo fabricante, ainda sem correção",
-                "Ataque que dura menos de um dia para ser concluído",
-                "Vírus programado para apagar arquivos à meia-noite",
-                "Falha que é corrigida no mesmo dia em que é descoberta",
-                "Contagem de dias sem nenhum incidente de segurança na empresa"));
-
-        q.add(new Pergunta("Como funciona um ataque de SQL Injection?",
-                "Insere comandos SQL maliciosos em campos de entrada",
-                "Acelera as consultas do banco usando índices especiais",
-                "Derruba o servidor com milhares de acessos simultâneos",
-                "Copia o banco de dados para outro servidor de forma legítima",
-                "Criptografa as tabelas para impedir o acesso aos dados"));
-
-        q.add(new Pergunta("O que é uma função de hash?",
-                "Transforma dados em uma sequência fixa, difícil de reverter",
-                "Chave secreta usada para decifrar mensagens que foram criptografadas",
-                "Método para comprimir arquivos e reduzir seu tamanho",
-                "Protocolo que organiza o envio de pacotes pela rede",
-                "Tipo de cópia de segurança feita todos os dias"));
-
-        q.add(new Pergunta("O que significa a criptografia de ponta a ponta?",
-                "Só o remetente e o destinatário conseguem ler a mensagem",
-                "A empresa do aplicativo lê todas as mensagens para proteger os usuários",
-                "As mensagens ficam salvas na nuvem sem nenhuma proteção",
-                "Apenas a senha de login do aplicativo é protegida",
-                "As mensagens são apagadas assim que são lidas"));
-
-        q.add(new Pergunta("Qual é a vantagem de usar um gerenciador de senhas?",
-                "Guardar senhas criptografadas e usar uma senha única por site",
-                "Memorizar uma única senha e repeti-la em todas as contas do usuário",
-                "Enviar as senhas por e-mail para o usuário não esquecê-las",
-                "Apagar automaticamente cada senha depois de usá-la",
-                "Impedir que qualquer site peça senha ao usuário"));
-
-        q.add(new Pergunta("O que é um ataque man-in-the-middle?",
-                "O atacante se coloca entre duas partes e intercepta os dados",
-                "Invasão física a um servidor dentro de uma empresa",
-                "Envio de e-mails falsos em massa para muitas vítimas",
-                "Sobrecarga de requisições para derrubar um serviço",
-                "Uso de senhas vazadas para tentar entrar em vários sites diferentes"));
-
-        q.add(new Pergunta("Você recebe uma mensagem urgente, supostamente do banco, com um link. O que fazer?",
-                "Não clicar no link e contatar o banco por um canal oficial",
-                "Clicar rapidamente no link para resolver o problema antes do prazo",
-                "Responder à mensagem enviando os dados pedidos",
-                "Encaminhar a mensagem para todos os contatos como alerta",
-                "Ligar para o número que aparece na própria mensagem"));
-
-        q.add(new Pergunta("Você encontra um pendrive desconhecido no estacionamento. O que fazer?",
-                "Não conectá-lo ao computador, pois pode conter malware",
-                "Conectar para descobrir quem é o dono",
-                "Conectar em um computador antigo que ninguém mais usa na empresa",
-                "Conectar e depois formatar o dispositivo",
-                "Conectar e abrir apenas os arquivos de imagem"));
-
-        q.add(new Pergunta("O que é a LGPD?",
-                "Lei brasileira que regula o tratamento de dados pessoais",
-                "Lei que define como crimes a invasão de dispositivos informáticos",
-                "Regulamento europeu de proteção de dados pessoais",
-                "Lei que estabelece direitos e deveres no uso da internet no Brasil",
-                "Norma técnica que define como criar senhas fortes"));
-
-        return q;
-    }
-
-    // ------------------------------------------------------------------ estado
-
-    private Tema tema = PRETO_OURO;
-    private final List<Pergunta> perguntas = new ArrayList<>();
-    private final int[] respostas = new int[TOTAL];
-    private int atual;
-    private Runnable telaAtual;
-
-    private final Fundo fundo = new Fundo();
-    private final JPanel conteudo = new JPanel(new GridBagLayout());
-    private final JScrollPane rolagem = new JScrollPane(conteudo);
-    private final JLabel titulo = new JLabel("Quiz de Segurança Cibernética");
-    private final Botao botaoTema = new Botao("", false);
-
-    private QuizSegurancaCibernetica() {
-        super("Quiz de Segurança Cibernética");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setContentPane(fundo);
-        fundo.setLayout(new BorderLayout());
-
-        titulo.setFont(fonte(Font.BOLD, 20f));
-        botaoTema.addActionListener(e -> alternarTema());
-
-        JPanel topo = new JPanel(new BorderLayout());
-        topo.setOpaque(false);
-        topo.setBorder(new EmptyBorder(12, 22, 4, 22));
-        topo.add(titulo, BorderLayout.WEST);
-        topo.add(botaoTema, BorderLayout.EAST);
-
-        conteudo.setOpaque(false);
-        rolagem.setOpaque(false);
-        rolagem.getViewport().setOpaque(false);
-        rolagem.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
-        rolagem.setBorder(BorderFactory.createEmptyBorder());
-        rolagem.getVerticalScrollBar().setUnitIncrement(18);
-
-        fundo.add(topo, BorderLayout.NORTH);
-        fundo.add(rolagem, BorderLayout.CENTER);
-
-        aplicarTemaNoTopo();
-        irPara(this::mostrarIntro);
-
-        setMinimumSize(new Dimension(820, 560));
-        setSize(940, 780);
-        setLocationRelativeTo(null);
-    }
-
-    // ------------------------------------------------------------------ navegação e tema
-
-    private void irPara(Runnable tela) {
-        telaAtual = tela;
-        tela.run();
-    }
-
-    private void alternarTema() {
-        tema = (tema == PRETO_OURO) ? BRANCO_OURO : PRETO_OURO;
-        aplicarTemaNoTopo();
-        int posicao = rolagem.getVerticalScrollBar().getValue();
-        telaAtual.run();
-        SwingUtilities.invokeLater(() -> rolagem.getVerticalScrollBar().setValue(posicao));
-        fundo.repaint();
-    }
-
-    private void aplicarTemaNoTopo() {
-        titulo.setForeground(tema.ouro);
-        botaoTema.setText(tema == PRETO_OURO ? "Mudar para branco e dourado" : "Mudar para preto e dourado");
-        botaoTema.repaint();
-    }
-
-    private void exibir(Cartao cartao) {
-        conteudo.removeAll();
-        GridBagConstraints gc = new GridBagConstraints();
-        gc.gridx = 0;
-        gc.gridy = 0;
-        gc.weightx = 1;
-        gc.weighty = 1;
-        gc.anchor = GridBagConstraints.NORTH;
-        gc.insets = new Insets(14, 20, 28, 20);
-        conteudo.add(cartao, gc);
-        conteudo.revalidate();
-        conteudo.repaint();
-        SwingUtilities.invokeLater(() -> rolagem.getVerticalScrollBar().setValue(0));
-    }
-
-    // ------------------------------------------------------------------ telas
-
-    private void mostrarIntro() {
-        Cartao c = new Cartao();
-        c.add(rotulo("DESAFIO DE CONHECIMENTOS", Font.BOLD, 13f, tema.ouro));
-        c.add(Box.createVerticalStrut(6));
-        c.add(rotulo("Quiz de Segurança Cibernética", Font.BOLD, 34f, tema.texto));
-        c.add(Box.createVerticalStrut(14));
-        c.add(rotulo("Teste o que você sabe sobre senhas, golpes, malware, redes e privacidade. São "
-                + TOTAL + " perguntas, cada uma com 5 alternativas e apenas uma resposta correta. "
-                + "No final você vê quantas acertou e quantas errou.", Font.PLAIN, 16f, tema.suave));
-        c.add(Box.createVerticalStrut(12));
-        c.add(rotulo("Dica: o botão no canto superior direito troca o tema entre preto e dourado "
-                + "ou branco e dourado.", Font.PLAIN, 14f, tema.suave));
-        c.add(Box.createVerticalStrut(24));
-
-        Botao comecar = new Botao("Começar", true);
-        comecar.addActionListener(e -> iniciar());
-        c.add(comecar);
-        exibir(c);
-    }
-
-    private void iniciar() {
-        perguntas.clear();
-        perguntas.addAll(criarBanco());
-        if (perguntas.size() != TOTAL) {
-            throw new IllegalStateException("O quiz precisa ter " + TOTAL + " perguntas.");
-        }
-        Collections.shuffle(perguntas);
-        for (Pergunta p : perguntas) {
-            p.embaralhar();
-        }
-        Arrays.fill(respostas, -1);
-        atual = 0;
-        irPara(this::mostrarPergunta);
-    }
-
-    private void mostrarPergunta() {
-        Pergunta p = perguntas.get(atual);
-        boolean ultima = atual == TOTAL - 1;
-
-        Botao proxima = new Botao(ultima ? "Ver resultado" : "Próxima", true);
-        proxima.setEnabled(respostas[atual] >= 0);
-        Botao voltar = new Botao("Voltar", false);
-        voltar.setEnabled(atual > 0);
-
-        Cartao c = new Cartao();
-        c.add(rotulo("Pergunta " + (atual + 1) + " de " + TOTAL, Font.BOLD, 14f, tema.ouro));
-        c.add(Box.createVerticalStrut(8));
-        c.add(new Progresso(atual / (double) TOTAL));
-        c.add(Box.createVerticalStrut(18));
-        c.add(rotulo(p.enunciado, Font.BOLD, 22f, tema.texto));
-        c.add(Box.createVerticalStrut(18));
-
-        List<Opcao> opcoes = new ArrayList<>();
-        for (int i = 0; i < p.alternativas.size(); i++) {
-            final int indice = i;
-            Opcao o = new Opcao(LETRAS[i], p.alternativas.get(i), () -> {
-                respostas[atual] = indice;
-                for (int k = 0; k < opcoes.size(); k++) {
-                    opcoes.get(k).marcar(k == indice);
-                }
-                proxima.setEnabled(true);
+                answersContainer.appendChild(button);
             });
-            o.marcar(respostas[atual] == i);
-            opcoes.add(o);
-            c.add(o);
-            c.add(Box.createVerticalStrut(10));
+
+            const feedback = document.getElementById("feedback");
+
+            feedback.className = "feedback";
+            feedback.textContent = "";
+
+            document.getElementById("nextButton").classList.add("hidden");
         }
 
-        voltar.addActionListener(e -> {
-            atual--;
-            irPara(this::mostrarPergunta);
-        });
-        proxima.addActionListener(e -> {
-            if (ultima) {
-                irPara(this::mostrarResultado);
-            } else {
-                atual++;
-                irPara(this::mostrarPergunta);
-            }
-        });
+        function checkAnswer(selected) {
+            if (answered) return;
 
-        c.add(Box.createVerticalStrut(10));
-        Box nav = Box.createHorizontalBox();
-        nav.setAlignmentX(Component.LEFT_ALIGNMENT);
-        nav.add(voltar);
-        nav.add(Box.createHorizontalStrut(12));
-        nav.add(proxima);
-        nav.add(Box.createHorizontalGlue());
-        c.add(nav);
-        exibir(c);
-    }
+            answered = true;
 
-    private void mostrarResultado() {
-        int acertos = 0;
-        List<Integer> erradas = new ArrayList<>();
-        for (int i = 0; i < TOTAL; i++) {
-            if (respostas[i] == perguntas.get(i).indiceCorreto()) {
-                acertos++;
-            } else {
-                erradas.add(i);
-            }
-        }
-        int erros = TOTAL - acertos;
-        int percentual = (int) Math.round(acertos * 100.0 / TOTAL);
+            const question = questions[currentQuestion];
+            const buttons = document.querySelectorAll(".answer");
+            const feedback = document.getElementById("feedback");
 
-        Cartao c = new Cartao();
-        c.add(rotulo("RESULTADO FINAL", Font.BOLD, 13f, tema.ouro));
-        c.add(Box.createVerticalStrut(6));
-        c.add(rotulo(acertos + " de " + TOTAL, Font.BOLD, 44f, tema.texto));
-        c.add(Box.createVerticalStrut(4));
-        c.add(rotulo(veredito(percentual), Font.PLAIN, 16f, tema.suave));
-        c.add(Box.createVerticalStrut(18));
-        c.add(new Divisao(acertos, erros));
-        c.add(Box.createVerticalStrut(14));
-        c.add(linhaResumo("Acertos", String.valueOf(acertos), tema.ok));
-        c.add(linhaResumo("Erros", String.valueOf(erros), tema.erro));
-        c.add(linhaResumo("Aproveitamento", percentual + "%", tema.ouro));
+            const isCorrect = selected === question.correct;
 
-        c.add(Box.createVerticalStrut(24));
-        if (erradas.isEmpty()) {
-            c.add(rotulo("Parabéns! Você não errou nenhuma pergunta.", Font.BOLD, 17f, tema.ok));
-        } else {
-            c.add(rotulo("Perguntas que você errou (" + erradas.size() + ")", Font.BOLD, 20f, tema.texto));
-            for (int i : erradas) {
-                Pergunta p = perguntas.get(i);
-                int escolhida = respostas[i];
-                c.add(Box.createVerticalStrut(16));
-                c.add(rotulo((i + 1) + ". " + p.enunciado, Font.BOLD, 16f, tema.texto));
-                c.add(Box.createVerticalStrut(4));
-                c.add(rotulo("Sua resposta: " + LETRAS[escolhida] + ") " + p.alternativas.get(escolhida),
-                        Font.PLAIN, 15f, tema.erro));
-                c.add(Box.createVerticalStrut(2));
-                c.add(rotulo("Resposta certa: " + LETRAS[p.indiceCorreto()] + ") " + p.correta,
-                        Font.PLAIN, 15f, tema.ok));
-            }
-        }
+            buttons.forEach((button, index) => {
+                button.disabled = true;
 
-        c.add(Box.createVerticalStrut(26));
-        Botao refazer = new Botao("Refazer o quiz", true);
-        refazer.addActionListener(e -> iniciar());
-        c.add(refazer);
-        exibir(c);
-    }
-
-    private static String veredito(int percentual) {
-        if (percentual >= 90) {
-            return "Excelente! Você domina o assunto.";
-        } else if (percentual >= 70) {
-            return "Muito bom! Falta pouco para a nota máxima.";
-        } else if (percentual >= 50) {
-            return "Bom, mas vale revisar alguns conceitos.";
-        }
-        return "Atenção! Estude mais sobre segurança cibernética.";
-    }
-
-    // ------------------------------------------------------------------ componentes auxiliares
-
-    private static Font fonte(int estilo, float tamanho) {
-        return new Font(Font.SANS_SERIF, estilo, Math.round(tamanho));
-    }
-
-    private static double fatorHtml;
-
-    /**
-     * Largura em pixels de CSS que resulta em "logico" pixels reais na tela.
-     * Em telas com escala (125%, 150%...) o Swing também amplia o HTML, então medimos o fator uma vez.
-     */
-    private static int px(int logico) {
-        if (fatorHtml == 0) {
-            JLabel sonda = new JLabel("<html><body style='width:1000px'>x</body></html>");
-            fatorHtml = Math.max(0.5, sonda.getPreferredSize().width / 1000.0);
-        }
-        return (int) Math.round(logico / fatorHtml);
-    }
-
-    private static String esc(String s) {
-        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-    }
-
-    /** Rótulo de várias linhas (quebra o texto na largura do cartão). */
-    private JLabel rotulo(String texto, int estilo, float tamanho, Color cor) {
-        JLabel l = new JLabel("<html><body style='width:" + px(LARGURA) + "px'>" + esc(texto) + "</body></html>");
-        l.setFont(fonte(estilo, tamanho));
-        l.setForeground(cor);
-        l.setAlignmentX(Component.LEFT_ALIGNMENT);
-        return l;
-    }
-
-    private JPanel linhaResumo(String nome, String valor, Color corValor) {
-        JLabel esquerda = new JLabel(nome);
-        esquerda.setFont(fonte(Font.PLAIN, 16f));
-        esquerda.setForeground(tema.suave);
-        JLabel direita = new JLabel(valor);
-        direita.setFont(fonte(Font.BOLD, 18f));
-        direita.setForeground(corValor);
-
-        JPanel linha = new JPanel(new BorderLayout());
-        linha.setOpaque(false);
-        linha.setBorder(new EmptyBorder(5, 0, 5, 0));
-        linha.add(esquerda, BorderLayout.WEST);
-        linha.add(direita, BorderLayout.EAST);
-        linha.setAlignmentX(Component.LEFT_ALIGNMENT);
-        linha.setMaximumSize(new Dimension(Integer.MAX_VALUE, linha.getPreferredSize().height));
-        return linha;
-    }
-
-    private static void qualidade(Graphics2D g) {
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-    }
-
-    /** Fundo em degradê do tema atual. */
-    private final class Fundo extends JPanel {
-        @Override
-        protected void paintComponent(Graphics g0) {
-            Graphics2D g = (Graphics2D) g0.create();
-            g.setPaint(new GradientPaint(0, 0, tema.fundo1, getWidth(), getHeight(), tema.fundo2));
-            g.fillRect(0, 0, getWidth(), getHeight());
-            g.dispose();
-        }
-    }
-
-    /** Cartão arredondado onde ficam os conteúdos de cada tela. */
-    private final class Cartao extends JPanel {
-        Cartao() {
-            setOpaque(false);
-            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-            setBorder(new EmptyBorder(28, 32, 30, 32));
-        }
-
-        @Override
-        protected void paintComponent(Graphics g0) {
-            Graphics2D g = (Graphics2D) g0.create();
-            qualidade(g);
-            RoundRectangle2D forma = new RoundRectangle2D.Double(1, 1, getWidth() - 2, getHeight() - 2, 24, 24);
-            g.setColor(tema.card);
-            g.fill(forma);
-            g.setColor(tema.ouro);
-            g.setStroke(new BasicStroke(1.5f));
-            g.draw(forma);
-            g.dispose();
-        }
-    }
-
-    /** Botão dourado (preenchido) ou com contorno dourado. */
-    private final class Botao extends JButton {
-        private final boolean primario;
-
-        Botao(String texto, boolean primario) {
-            super(texto);
-            this.primario = primario;
-            setContentAreaFilled(false);
-            setBorderPainted(false);
-            setFocusPainted(false);
-            setOpaque(false);
-            setFont(fonte(Font.BOLD, 15f));
-            setBorder(new EmptyBorder(11, 26, 11, 26));
-            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setAlignmentX(Component.LEFT_ALIGNMENT);
-        }
-
-        @Override
-        protected void paintComponent(Graphics g0) {
-            Graphics2D g = (Graphics2D) g0.create();
-            qualidade(g);
-            if (!isEnabled()) {
-                g.setComposite(AlphaComposite.SrcOver.derive(0.38f));
-            }
-            int w = getWidth();
-            int h = getHeight();
-            RoundRectangle2D forma = new RoundRectangle2D.Double(1, 1, w - 2, h - 2, 16, 16);
-            Color corTexto;
-            if (primario) {
-                g.setPaint(new GradientPaint(0, 0, tema.ouroClaro, 0, h, tema.ouro));
-                g.fill(forma);
-                corTexto = tema.sobreOuro;
-            } else {
-                g.setColor(tema.ouro);
-                g.setStroke(new BasicStroke(1.5f));
-                g.draw(forma);
-                corTexto = tema.ouro;
-            }
-            g.setFont(getFont());
-            g.setColor(corTexto);
-            FontMetrics fm = g.getFontMetrics();
-            g.drawString(getText(), (w - fm.stringWidth(getText())) / 2, (h - fm.getHeight()) / 2 + fm.getAscent());
-            g.dispose();
-        }
-    }
-
-    /** Alternativa clicável (letra + texto). */
-    private final class Opcao extends JPanel {
-        private final String letra;
-        private final JLabel texto;
-        private boolean marcada;
-        private boolean sobre;
-
-        Opcao(String letra, String conteudoTexto, Runnable aoClicar) {
-            super(new BorderLayout());
-            this.letra = letra;
-            setOpaque(false);
-            setBorder(new EmptyBorder(13, 60, 13, 18));
-            texto = new JLabel("<html><body style='width:" + px(LARGURA - 110) + "px'>"
-                    + esc(conteudoTexto) + "</body></html>");
-            texto.setFont(fonte(Font.PLAIN, 16f));
-            add(texto, BorderLayout.CENTER);
-            setAlignmentX(Component.LEFT_ALIGNMENT);
-            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, getPreferredSize().height));
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mousePressed(MouseEvent e) {
-                    aoClicar.run();
-                }
-
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    sobre = true;
-                    repaint();
-                }
-
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    sobre = false;
-                    repaint();
+                if (index === question.correct) {
+                    button.classList.add("correct");
+                } else if (index === selected) {
+                    button.classList.add("wrong");
                 }
             });
-            marcar(false);
-        }
 
-        void marcar(boolean m) {
-            marcada = m;
-            texto.setForeground(m ? tema.sobreOuro : tema.texto);
-            repaint();
-        }
+            if (isCorrect) {
+                points++;
 
-        @Override
-        protected void paintComponent(Graphics g0) {
-            Graphics2D g = (Graphics2D) g0.create();
-            qualidade(g);
-            int w = getWidth();
-            int h = getHeight();
-            RoundRectangle2D forma = new RoundRectangle2D.Double(1, 1, w - 2, h - 2, 16, 16);
-            if (marcada) {
-                g.setPaint(new GradientPaint(0, 0, tema.ouroClaro, 0, h, tema.ouro));
+                feedback.textContent =
+                    "Resposta correta! " + question.explanation;
+
+                feedback.className = "feedback show success";
             } else {
-                g.setColor(sobre ? tema.opcaoSobre : tema.opcao);
-            }
-            g.fill(forma);
-            g.setStroke(new BasicStroke(1.4f));
-            g.setColor(marcada || sobre ? tema.ouro : tema.borda);
-            g.draw(forma);
+                feedback.textContent =
+                    "Resposta incorreta. " + question.explanation;
 
-            int d = 30;
-            int cx = 16;
-            int cy = (h - d) / 2;
-            if (marcada) {
-                g.setColor(tema.sobreOuro);
-                g.fillOval(cx, cy, d, d);
+                feedback.className = "feedback show error";
+            }
+
+            document.getElementById("score").textContent =
+                `Pontos: ${points}`;
+
+            document.getElementById("nextButton").classList.remove("hidden");
+
+            if (currentQuestion === questions.length - 1) {
+                document.getElementById("nextButton").textContent =
+                    "Ver resultado";
+            }
+        }
+
+        function nextQuestion() {
+            if (!answered) return;
+
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                showQuestion();
             } else {
-                g.setColor(tema.ouro);
-                g.drawOval(cx, cy, d, d);
+                showResult();
             }
-            g.setFont(fonte(Font.BOLD, 14f));
-            g.setColor(marcada ? tema.ouroClaro : tema.ouro);
-            FontMetrics fm = g.getFontMetrics();
-            g.drawString(letra, cx + (d - fm.stringWidth(letra)) / 2, cy + (d - fm.getHeight()) / 2 + fm.getAscent());
-            g.dispose();
-        }
-    }
-
-    /** Barra de progresso fina e dourada. */
-    private final class Progresso extends JComponent {
-        private final double proporcao;
-
-        Progresso(double proporcao) {
-            this.proporcao = proporcao;
-            setPreferredSize(new Dimension(100, 8));
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, 8));
-            setAlignmentX(Component.LEFT_ALIGNMENT);
         }
 
-        @Override
-        protected void paintComponent(Graphics g0) {
-            Graphics2D g = (Graphics2D) g0.create();
-            qualidade(g);
-            int w = getWidth();
-            int h = getHeight();
-            g.setClip(new RoundRectangle2D.Double(0, 0, w, h, h, h));
-            g.setColor(tema.borda);
-            g.fillRect(0, 0, w, h);
-            g.setPaint(new GradientPaint(0, 0, tema.ouro, w, 0, tema.ouroClaro));
-            g.fillRect(0, 0, (int) Math.round(w * proporcao), h);
-            g.dispose();
+        function showResult() {
+            gameScreen.classList.add("hidden");
+            resultScreen.classList.remove("hidden");
+
+            document.getElementById("progress").style.width = "100%";
+
+            document.getElementById("finalScore").textContent =
+                `${points} / ${questions.length}`;
+
+            let title;
+            let message;
+
+            if (points === questions.length) {
+                title = "Excelente!";
+                message =
+                    "Você demonstrou um ótimo conhecimento sobre segurança digital. Continue mantendo seus hábitos seguros.";
+            } else if (points >= 3) {
+                title = "Muito bem!";
+                message =
+                    "Você conhece boas práticas de segurança digital. Revise os pontos em que teve dificuldade para melhorar ainda mais.";
+            } else {
+                title = "Continue aprendendo!";
+                message =
+                    "A segurança digital é uma habilidade importante. Revise as explicações e tente novamente para fortalecer seus conhecimentos.";
+            }
+
+            document.getElementById("resultTitle").textContent = title;
+            document.getElementById("resultMessage").textContent = message;
         }
-    }
 
-    /** Barra dividida entre acertos (verde) e erros (vermelho). */
-    private final class Divisao extends JComponent {
-        private final int acertos;
-        private final int erros;
+        function restartQuiz() {
+            document.getElementById("nextButton").textContent =
+                "Próxima pergunta";
 
-        Divisao(int acertos, int erros) {
-            this.acertos = acertos;
-            this.erros = erros;
-            setPreferredSize(new Dimension(100, 14));
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, 14));
-            setAlignmentX(Component.LEFT_ALIGNMENT);
+            startQuiz();
         }
+    </script>
 
-        @Override
-        protected void paintComponent(Graphics g0) {
-            Graphics2D g = (Graphics2D) g0.create();
-            qualidade(g);
-            int w = getWidth();
-            int h = getHeight();
-            g.setClip(new RoundRectangle2D.Double(0, 0, w, h, h, h));
-            int larguraAcertos = (int) Math.round(w * acertos / (double) (acertos + erros));
-            g.setColor(tema.ok);
-            g.fillRect(0, 0, larguraAcertos, h);
-            g.setColor(tema.erro);
-            g.fillRect(larguraAcertos, 0, w - larguraAcertos, h);
-            g.dispose();
-        }
-    }
-
-    // ------------------------------------------------------------------ programa principal
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new QuizSegurancaCibernetica().setVisible(true));
-    }
-}
+</body>
+</html>
