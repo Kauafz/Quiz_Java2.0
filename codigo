@@ -1,517 +1,380 @@
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz de Segurança Digital</title>
+import java.util.Scanner;
+import java.util.Locale;
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+public class QuizSegurancaDigital {
+
+    static class Questao {
+        String pergunta;
+        String[] alternativas;
+        int correta;
+
+        Questao(String pergunta, String[] alternativas, int correta) {
+            this.pergunta = pergunta;
+            this.alternativas = alternativas;
+            this.correta = correta;
         }
+    }
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #0b1020;
-            color: #f1f5f9;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
+    public static void main(String[] args) {
 
-        .container {
-            width: 100%;
-            max-width: 650px;
-            background: #151c30;
-            border: 1px solid #29334d;
-            border-radius: 18px;
-            padding: 32px;
-            box-shadow: 0 15px 50px #0005;
-        }
+        Scanner scanner = new Scanner(System.in);
 
-        .tag {
-            color: #38bdf8;
-            font-size: 12px;
-            font-weight: bold;
-            letter-spacing: 2px;
-            margin-bottom: 12px;
-        }
+        Questao[] questoes = {
 
-        h1 {
-            font-size: 30px;
-            margin-bottom: 12px;
-        }
+            // BLOCO 1 - SENHAS E AUTENTICACAO
 
-        .description {
-            color: #aab5ca;
-            line-height: 1.6;
-            margin-bottom: 28px;
-        }
-
-        .progress-info {
-            display: flex;
-            justify-content: space-between;
-            color: #aab5ca;
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: #29334d;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-bottom: 28px;
-        }
-
-        .progress {
-            height: 100%;
-            width: 0%;
-            background: #38bdf8;
-            transition: width 0.3s;
-        }
-
-        .question {
-            font-size: 21px;
-            line-height: 1.5;
-            margin-bottom: 24px;
-        }
-
-        .answers {
-            display: grid;
-            gap: 12px;
-        }
-
-        .answer {
-            background: #202941;
-            color: #f1f5f9;
-            border: 1px solid #35415e;
-            padding: 16px;
-            border-radius: 10px;
-            text-align: left;
-            font-size: 15px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .answer:hover:not(:disabled) {
-            border-color: #38bdf8;
-            background: #263651;
-        }
-
-        .answer:disabled {
-            cursor: default;
-            opacity: 1;
-        }
-
-        .correct {
-            border-color: #22c55e;
-            background: #14532d;
-        }
-
-        .wrong {
-            border-color: #ef4444;
-            background: #7f1d1d;
-        }
-
-        .feedback {
-            margin-top: 20px;
-            padding: 16px;
-            border-radius: 10px;
-            line-height: 1.6;
-            display: none;
-        }
-
-        .feedback.show {
-            display: block;
-        }
-
-        .feedback.success {
-            background: #14532d;
-            color: #bbf7d0;
-        }
-
-        .feedback.error {
-            background: #7f1d1d;
-            color: #fecaca;
-        }
-
-        .main-button {
-            width: 100%;
-            margin-top: 24px;
-            padding: 16px;
-            border: none;
-            border-radius: 10px;
-            background: #38bdf8;
-            color: #07111f;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .main-button:hover {
-            background: #7dd3fc;
-        }
-
-        .main-button:focus-visible,
-        .answer:focus-visible {
-            outline: 3px solid white;
-            outline-offset: 3px;
-        }
-
-        .result {
-            text-align: center;
-        }
-
-        .result h2 {
-            font-size: 28px;
-            margin-bottom: 16px;
-        }
-
-        .score {
-            font-size: 48px;
-            color: #38bdf8;
-            font-weight: bold;
-            margin: 24px 0;
-        }
-
-        .result p {
-            color: #aab5ca;
-            line-height: 1.7;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        @media (max-width: 480px) {
-            .container {
-                padding: 22px;
-            }
-
-            h1 {
-                font-size: 25px;
-            }
-
-            .question {
-                font-size: 19px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <main class="container">
-
-        <section id="start">
-            <p class="tag">DESAFIO DIGITAL</p>
-
-            <h1>Quiz de Segurança Digital</h1>
-
-            <p class="description">
-                Você sabe como se proteger na internet?
-                Responda às perguntas e descubra seu nível
-                de conhecimento sobre segurança digital.
-            </p>
-
-            <button class="main-button" onclick="startQuiz()">
-                Começar quiz
-            </button>
-        </section>
-
-        <section id="game" class="hidden">
-
-            <div class="progress-info">
-                <span id="questionNumber"></span>
-                <span id="score">Pontos: 0</span>
-            </div>
-
-            <div class="progress-bar">
-                <div class="progress" id="progress"></div>
-            </div>
-
-            <h2 class="question" id="question"></h2>
-
-            <div class="answers" id="answers"></div>
-
-            <div class="feedback" id="feedback"></div>
-
-            <button
-                class="main-button hidden"
-                id="nextButton"
-                onclick="nextQuestion()">
-                Próxima pergunta
-            </button>
-
-        </section>
-
-        <section id="result" class="result hidden">
-
-            <p class="tag">RESULTADO FINAL</p>
-
-            <h2 id="resultTitle"></h2>
-
-            <div class="score" id="finalScore"></div>
-
-            <p id="resultMessage"></p>
-
-            <button class="main-button" onclick="restartQuiz()">
-                Jogar novamente
-            </button>
-
-        </section>
-
-    </main>
-
-    <script>
-        const questions = [
-            {
-                question:
-                    "Qual é a melhor prática para criar uma senha segura?",
-
-                answers: [
+            new Questao(
+                "Qual e a melhor pratica para criar uma senha segura?",
+                new String[]{
                     "Usar a mesma senha em todos os sites",
-                    "Usar uma senha longa e exclusiva para cada conta",
+                    "Usar uma senha longa e exclusiva",
                     "Usar apenas a data de nascimento",
-                    "Compartilhar a senha com pessoas de confiança"
-                ],
+                    "Usar o proprio nome"
+                }, 1
+            ),
 
-                correct: 1,
+            new Questao(
+                "O que e a autenticacao de dois fatores?",
+                new String[]{
+                    "Uma senha com dois nomes",
+                    "Uma forma de aumentar a velocidade da internet",
+                    "Uma segunda etapa de verificacao no login",
+                    "Um programa para apagar arquivos"
+                }, 2
+            ),
 
-                explanation:
-                    "Senhas longas e exclusivas dificultam invasões. Um gerenciador de senhas pode ajudar a armazená-las."
-            },
+            new Questao(
+                "Qual alternativa apresenta uma senha mais segura?",
+                new String[]{
+                    "123456",
+                    "senha123",
+                    "kaua2007",
+                    "Vento!Azul#84Lua"
+                }, 3
+            ),
 
-            {
-                question:
-                    "Você recebeu um e-mail informando que sua conta será bloqueada e pedindo que clique em um link. O que fazer?",
+            new Questao(
+                "Por que nao devemos compartilhar nossas senhas?",
+                new String[]{
+                    "Porque outras pessoas podem acessar nossas contas",
+                    "Porque a senha deixa de funcionar",
+                    "Porque o computador fica mais lento",
+                    "Porque a internet pode ser desligada"
+                }, 0
+            ),
 
-                answers: [
-                    "Clicar imediatamente para evitar o bloqueio",
-                    "Responder informando sua senha",
-                    "Verificar o remetente e acessar o serviço pelo site oficial",
-                    "Encaminhar o e-mail para todos os contatos"
-                ],
+            new Questao(
+                "Qual recurso ajuda a guardar senhas com seguranca?",
+                new String[]{
+                    "Bloco de notas sem senha",
+                    "Gerenciador de senhas",
+                    "Papel deixado sobre a mesa",
+                    "Mensagem em grupo"
+                }, 1
+            ),
 
-                correct: 2,
+            // BLOCO 2 - PHISHING E GOLPES
 
-                explanation:
-                    "Mensagens urgentes com links suspeitos podem ser tentativas de phishing. Acesse o serviço pelo endereço oficial."
-            },
+            new Questao(
+                "O que e phishing?",
+                new String[]{
+                    "Um tipo de antivírus",
+                    "Uma atualizacao do sistema",
+                    "Uma tentativa de roubar dados por meio de fraude",
+                    "Um sistema de armazenamento"
+                }, 2
+            ),
 
-            {
-                question:
-                    "Para que serve a autenticação de dois fatores (2FA)?",
+            new Questao(
+                "Voce recebe um e-mail suspeito pedindo sua senha. O que fazer?",
+                new String[]{
+                    "Enviar a senha imediatamente",
+                    "Clicar em todos os links",
+                    "Responder com seus dados pessoais",
+                    "Ignorar a mensagem e verificar sua origem"
+                }, 3
+            ),
 
-                answers: [
-                    "Adicionar uma segunda etapa de verificação ao login",
-                    "Eliminar a necessidade de qualquer senha",
-                    "Aumentar a velocidade da internet",
-                    "Impedir que o computador receba vírus"
-                ],
+            new Questao(
+                "Qual e um sinal comum de uma mensagem fraudulenta?",
+                new String[]{
+                    "Urgencia exagerada e links suspeitos",
+                    "Informacoes de contato conhecidas",
+                    "Uma mensagem esperada de um amigo",
+                    "Um aviso que voce solicitou"
+                }, 0
+            ),
 
-                correct: 0,
+            new Questao(
+                "O que fazer ao receber um link suspeito?",
+                new String[]{
+                    "Abrir para verificar o conteudo",
+                    "Evitar clicar e verificar o endereco oficial",
+                    "Compartilhar com os contatos",
+                    "Informar seus dados para confirmar"
+                }, 1
+            ),
 
-                explanation:
-                    "A autenticação de dois fatores adiciona uma camada de proteção além da senha."
-            },
+            new Questao(
+                "Como verificar se um site e confiavel?",
+                new String[]{
+                    "Confiar apenas nas cores do site",
+                    "Acreditar em qualquer anuncio",
+                    "Conferir o endereco e a legitimidade do site",
+                    "Verificar somente o numero de imagens"
+                }, 2
+            ),
 
-            {
-                question:
-                    "Qual é a atitude mais segura ao usar uma rede Wi-Fi pública?",
+            // BLOCO 3 - DISPOSITIVOS E REDES
 
-                answers: [
-                    "Acessar qualquer site sem verificar o endereço",
-                    "Desativar todas as proteções do celular",
-                    "Compartilhar arquivos com todos os dispositivos",
-                    "Evitar operações sensíveis e usar uma conexão confiável"
-                ],
+            new Questao(
+                "Qual e uma boa pratica ao usar Wi-Fi publico?",
+                new String[]{
+                    "Desativar todas as protecoes",
+                    "Acessar qualquer conta sem cuidado",
+                    "Compartilhar arquivos com desconhecidos",
+                    "Evitar operacoes sensiveis e usar conexao confiavel"
+                }, 3
+            ),
 
-                correct: 3,
+            new Questao(
+                "Para que serve um antivirus?",
+                new String[]{
+                    "Ajudar a detectar e bloquear programas maliciosos",
+                    "Aumentar o tamanho do monitor",
+                    "Criar senhas automaticamente em todos os sites",
+                    "Substituir todas as atualizacoes"
+                }, 0
+            ),
 
-                explanation:
-                    "Redes públicas podem apresentar riscos. Evite operações sensíveis e prefira uma conexão confiável."
-            },
+            new Questao(
+                "Por que devemos atualizar os programas?",
+                new String[]{
+                    "Para apagar todos os arquivos",
+                    "Para corrigir falhas e melhorar a seguranca",
+                    "Para compartilhar senhas",
+                    "Para desativar a protecao do computador"
+                }, 1
+            ),
 
-            {
-                question:
-                    "O que você deve fazer ao receber um arquivo inesperado de um desconhecido?",
+            new Questao(
+                "O que e malware?",
+                new String[]{
+                    "Um tipo de teclado",
+                    "Um programa de desenho",
+                    "Um software criado para causar danos ou realizar acoes maliciosas",
+                    "Um sistema de pagamento"
+                }, 2
+            ),
 
-                answers: [
-                    "Abrir imediatamente para descobrir o conteúdo",
-                    "Não abrir e verificar a origem antes de qualquer ação",
-                    "Desativar o antivírus antes de abrir",
-                    "Enviar o arquivo para seus contatos"
-                ],
+            new Questao(
+                "O que fazer antes de instalar um aplicativo?",
+                new String[]{
+                    "Baixar de qualquer site",
+                    "Desativar o antivirus",
+                    "Aceitar todas as permissoes sem ler",
+                    "Verificar a origem e as permissoes solicitadas"
+                }, 3
+            ),
 
-                correct: 1,
+            // BLOCO 4 - PRIVACIDADE E DADOS
 
-                explanation:
-                    "Arquivos inesperados podem conter programas maliciosos. Verifique a origem e não abra anexos suspeitos."
+            new Questao(
+                "O que e dado pessoal?",
+                new String[]{
+                    "Uma informacao que pode identificar uma pessoa",
+                    "Somente uma senha de computador",
+                    "Apenas uma imagem da internet",
+                    "Qualquer arquivo sem importancia"
+                }, 0
+            ),
+
+            new Questao(
+                "Qual e uma atitude segura nas redes sociais?",
+                new String[]{
+                    "Publicar documentos pessoais",
+                    "Evitar divulgar informacoes pessoais desnecessarias",
+                    "Compartilhar sua localizacao com desconhecidos",
+                    "Informar suas senhas nas publicacoes"
+                }, 1
+            ),
+
+            new Questao(
+                "O que e um backup?",
+                new String[]{
+                    "Um programa para criar virus",
+                    "Uma senha temporaria",
+                    "Uma copia de seguranca dos arquivos",
+                    "Um tipo de rede social"
+                }, 2
+            ),
+
+            new Questao(
+                "Por que devemos bloquear a tela do celular?",
+                new String[]{
+                    "Para aumentar o brilho",
+                    "Para melhorar o sinal de internet",
+                    "Para apagar mensagens automaticamente",
+                    "Para impedir o acesso facil por outras pessoas"
+                }, 3
+            ),
+
+            new Questao(
+                "Qual e uma forma segura de descartar documentos com dados pessoais?",
+                new String[]{
+                    "Destruir os documentos antes do descarte",
+                    "Deixa-los em locais publicos",
+                    "Publicar fotos dos documentos",
+                    "Entregar para qualquer pessoa"
+                }, 0
+            ),
+
+            // BLOCO 5 - SEGURANCA DIGITAL
+
+            new Questao(
+                "O que fazer ao perder o celular com contas importantes?",
+                new String[]{
+                    "Esperar alguem devolver",
+                    "Bloquear o aparelho e proteger as contas",
+                    "Compartilhar as senhas nas redes sociais",
+                    "Desativar a verificacao em duas etapas"
+                }, 1
+            ),
+
+            new Questao(
+                "Qual e a funcao de um firewall?",
+                new String[]{
+                    "Criar documentos automaticamente",
+                    "Aumentar a memoria do computador",
+                    "Controlar o trafego de rede conforme regras de seguranca",
+                    "Substituir o sistema operacional"
+                }, 2
+            ),
+
+            new Questao(
+                "O que fazer ao perceber uma atividade suspeita em sua conta?",
+                new String[]{
+                    "Ignorar a atividade",
+                    "Compartilhar a senha com amigos",
+                    "Apagar todos os arquivos do computador",
+                    "Alterar a senha e verificar a seguranca da conta"
+                }, 3
+            ),
+
+            new Questao(
+                "Qual e uma atitude correta ao receber um arquivo inesperado?",
+                new String[]{
+                    "Verificar a origem antes de abrir",
+                    "Abrir imediatamente",
+                    "Desativar o antivirus",
+                    "Encaminhar para todos os contatos"
+                }, 0
+            ),
+
+            new Questao(
+                "Qual e o principal objetivo da seguranca digital?",
+                new String[]{
+                    "Aumentar a quantidade de anuncios",
+                    "Proteger dados, dispositivos e sistemas",
+                    "Eliminar a necessidade de senhas",
+                    "Impedir o uso da internet"
+                }, 1
+            )
+        };
+
+        int pontos = 0;
+
+        System.out.println("========================================");
+        System.out.println("       QUIZ DE SEGURANCA DIGITAL");
+        System.out.println("========================================");
+        System.out.println("Total de questoes: " + questoes.length);
+        System.out.println("Cada resposta correta vale 1 ponto.");
+        System.out.println("Digite A, B, C ou D para responder.");
+        System.out.println();
+
+        for (int i = 0; i < questoes.length; i++) {
+
+            Questao q = questoes[i];
+
+            // Exibe o bloco atual a cada 5 questoes
+            if (i % 5 == 0) {
+                System.out.println();
+                System.out.println("----------------------------------------");
+                System.out.println("BLOCO " + (i / 5 + 1));
+                System.out.println("----------------------------------------");
             }
-        ];
 
-        let currentQuestion = 0;
-        let points = 0;
-        let answered = false;
+            System.out.println();
+            System.out.println("Questao " + (i + 1) + " de " + questoes.length);
+            System.out.println(q.pergunta);
 
-        const startScreen = document.getElementById("start");
-        const gameScreen = document.getElementById("game");
-        const resultScreen = document.getElementById("result");
+            for (int j = 0; j < q.alternativas.length; j++) {
+                char letra = (char) ('A' + j);
 
-        function startQuiz() {
-            currentQuestion = 0;
-            points = 0;
+                System.out.println(letra + ") " + q.alternativas[j]);
+            }
 
-            startScreen.classList.add("hidden");
-            resultScreen.classList.add("hidden");
-            gameScreen.classList.remove("hidden");
+            String resposta;
 
-            showQuestion();
-        }
+            // Valida a resposta digitada
+            while (true) {
+                System.out.print("Sua resposta: ");
 
-        function showQuestion() {
-            answered = false;
+                resposta = scanner.nextLine()
+                        .trim()
+                        .toUpperCase(Locale.ROOT);
 
-            const question = questions[currentQuestion];
-
-            document.getElementById("questionNumber").textContent =
-                `Pergunta ${currentQuestion + 1} de ${questions.length}`;
-
-            document.getElementById("score").textContent =
-                `Pontos: ${points}`;
-
-            document.getElementById("question").textContent =
-                question.question;
-
-            document.getElementById("progress").style.width =
-                `${(currentQuestion / questions.length) * 100}%`;
-
-            const answersContainer = document.getElementById("answers");
-
-            answersContainer.innerHTML = "";
-
-            question.answers.forEach((answer, index) => {
-                const button = document.createElement("button");
-
-                button.className = "answer";
-                button.textContent = answer;
-
-                button.onclick = () => checkAnswer(index);
-
-                answersContainer.appendChild(button);
-            });
-
-            const feedback = document.getElementById("feedback");
-
-            feedback.className = "feedback";
-            feedback.textContent = "";
-
-            document.getElementById("nextButton").classList.add("hidden");
-        }
-
-        function checkAnswer(selected) {
-            if (answered) return;
-
-            answered = true;
-
-            const question = questions[currentQuestion];
-            const buttons = document.querySelectorAll(".answer");
-            const feedback = document.getElementById("feedback");
-
-            const isCorrect = selected === question.correct;
-
-            buttons.forEach((button, index) => {
-                button.disabled = true;
-
-                if (index === question.correct) {
-                    button.classList.add("correct");
-                } else if (index === selected) {
-                    button.classList.add("wrong");
+                if (resposta.matches("[A-D]")) {
+                    break;
                 }
-            });
 
-            if (isCorrect) {
-                points++;
+                System.out.println("Resposta invalida! Digite A, B, C ou D.");
+            }
 
-                feedback.textContent =
-                    "Resposta correta! " + question.explanation;
+            int alternativaEscolhida = resposta.charAt(0) - 'A';
 
-                feedback.className = "feedback show success";
+            if (alternativaEscolhida == q.correta) {
+                pontos++;
+                System.out.println("Resposta correta!");
             } else {
-                feedback.textContent =
-                    "Resposta incorreta. " + question.explanation;
+                char letraCorreta = (char) ('A' + q.correta);
 
-                feedback.className = "feedback show error";
+                System.out.println("Resposta incorreta!");
+                System.out.println("Resposta correta: "
+                        + letraCorreta + ") "
+                        + q.alternativas[q.correta]);
             }
 
-            document.getElementById("score").textContent =
-                `Pontos: ${points}`;
-
-            document.getElementById("nextButton").classList.remove("hidden");
-
-            if (currentQuestion === questions.length - 1) {
-                document.getElementById("nextButton").textContent =
-                    "Ver resultado";
-            }
+            System.out.println("Pontuacao atual: " + pontos);
         }
 
-        function nextQuestion() {
-            if (!answered) return;
+        // Resultado final
+        double percentual = (pontos * 100.0) / questoes.length;
 
-            currentQuestion++;
+        System.out.println();
+        System.out.println("========================================");
+        System.out.println("             RESULTADO FINAL");
+        System.out.println("========================================");
 
-            if (currentQuestion < questions.length) {
-                showQuestion();
-            } else {
-                showResult();
-            }
+        System.out.println("Total de questoes: " + questoes.length);
+        System.out.println("Respostas corretas: " + pontos);
+        System.out.println("Respostas incorretas: " + (questoes.length - pontos));
+
+        System.out.printf(Locale.ROOT, "Aproveitamento: %.1f%%%n", percentual);
+
+        if (pontos >= 23) {
+            System.out.println("Excelente! Voce domina o assunto.");
+        } else if (pontos >= 18) {
+            System.out.println("Muito bom! Voce tem um bom conhecimento.");
+        } else if (pontos >= 13) {
+            System.out.println("Bom trabalho! Continue estudando.");
+        } else {
+            System.out.println("Continue praticando para melhorar seu conhecimento.");
         }
 
-        function showResult() {
-            gameScreen.classList.add("hidden");
-            resultScreen.classList.remove("hidden");
+        System.out.println("========================================");
 
-            document.getElementById("progress").style.width = "100%";
-
-            document.getElementById("finalScore").textContent =
-                `${points} / ${questions.length}`;
-
-            let title;
-            let message;
-
-            if (points === questions.length) {
-                title = "Excelente!";
-                message =
-                    "Você demonstrou um ótimo conhecimento sobre segurança digital. Continue mantendo seus hábitos seguros.";
-            } else if (points >= 3) {
-                title = "Muito bem!";
-                message =
-                    "Você conhece boas práticas de segurança digital. Revise os pontos em que teve dificuldade para melhorar ainda mais.";
-            } else {
-                title = "Continue aprendendo!";
-                message =
-                    "A segurança digital é uma habilidade importante. Revise as explicações e tente novamente para fortalecer seus conhecimentos.";
-            }
-
-            document.getElementById("resultTitle").textContent = title;
-            document.getElementById("resultMessage").textContent = message;
-        }
-
-        function restartQuiz() {
-            document.getElementById("nextButton").textContent =
-                "Próxima pergunta";
-
-            startQuiz();
-        }
-    </script>
-
-</body>
-</html>
+        scanner.close();
+    }
+}
